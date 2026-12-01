@@ -7,7 +7,8 @@ import type { SessionDetail } from "@/lib/sessions";
 
 type Student = { id: string; full_name: string };
 
-// Офлайн тіркелу уақытша жабық — қайта ашу үшін false қойыңыз.
+// Офлайн тіркелу БАРЛЫҚ сессияға уақытша жабық — қайта ашу үшін false қойыңыз.
+// Бір сессияға ғана жабу үшін: test_sessions.offline_closed = true.
 export const OFFLINE_CLOSED = false;
 
 export default function BookingForm({
@@ -25,7 +26,8 @@ export default function BookingForm({
 }) {
   const [studentId, setStudentId] = useState("");
   const [testTypeId, setTestTypeId] = useState("");
-  const [format, setFormat] = useState<"offline" | "online">(OFFLINE_CLOSED ? "online" : "offline");
+  const offlineClosed = OFFLINE_CLOSED || session.offlineClosed;
+  const [format, setFormat] = useState<"offline" | "online">(offlineClosed ? "online" : "offline");
   const [offerChecked, setOfferChecked] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -57,7 +59,7 @@ export default function BookingForm({
       student_id: studentId,
       test_session_id: session.id,
       test_type_id: testTypeId,
-      format,
+      format: offlineClosed ? "online" : format,
       payment_status: "pending",
     });
 
@@ -145,14 +147,14 @@ export default function BookingForm({
               <button
                 type="button"
                 onClick={() => setFormat("offline")}
-                disabled={OFFLINE_CLOSED}
+                disabled={offlineClosed}
                 className={`focus-ring flex-1 rounded-xl border px-3 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
                   format === "offline"
                     ? "border-parent bg-parent-soft text-parent"
                     : "border-ink/15 text-ink/70"
                 }`}
               >
-                Офлайн{OFFLINE_CLOSED && " (уақытша жабық)"}
+                Офлайн{offlineClosed && " (жабық)"}
               </button>
               <button
                 type="button"

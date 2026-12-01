@@ -212,7 +212,7 @@ export default function BaikauPage() {
   }, []);
 
   const bookHref = loggedIn ? "/dashboard/tests" : "/register";
-  const formatText = OFFLINE_CLOSED ? t.online : t.onlineOffline;
+  const formatText = OFFLINE_CLOSED || next?.offlineClosed ? t.online : t.onlineOffline;
   const table = tables.find((x) => x.code === activeTable);
   const left = next?.registrationClosesAt ? daysUntil(next.registrationClosesAt) : null;
 

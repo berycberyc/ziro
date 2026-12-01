@@ -10,12 +10,13 @@ export type SessionSummary = {
   registrationOpensAt: string | null;
   registrationClosesAt: string | null;
   hasResults: boolean;
+  offlineClosed: boolean;
 };
 
 export async function getUpcomingSessions(): Promise<SessionSummary[]> {
   const { data, error } = await supabase
     .from("test_sessions")
-    .select("id, title_kk, title_ru, session_date, address, price, registration_opens_at, registration_closes_at, is_active, has_results")
+    .select("id, title_kk, title_ru, session_date, address, price, registration_opens_at, registration_closes_at, is_active, has_results, offline_closed")
     .eq("is_active", true)
     .order("session_date", { ascending: true });
 
@@ -31,6 +32,7 @@ export async function getUpcomingSessions(): Promise<SessionSummary[]> {
     registrationOpensAt: s.registration_opens_at,
     registrationClosesAt: s.registration_closes_at,
     hasResults: s.has_results ?? false,
+    offlineClosed: s.offline_closed ?? false,
   }));
 }
 
@@ -39,13 +41,14 @@ export type SessionDetail = {
   titleKk: string;
   titleRu: string;
   sessionDate: string;
+  offlineClosed: boolean;
   testTypes: { id: string; code: string; nameKk: string; nameRu: string; price: number }[];
 };
 
 export async function getSessionDetail(sessionId: string): Promise<SessionDetail | null> {
   const { data: session } = await supabase
     .from("test_sessions")
-    .select("id, title_kk, title_ru, session_date, price")
+    .select("id, title_kk, title_ru, session_date, price, offline_closed")
     .eq("id", sessionId)
     .single();
 
@@ -69,6 +72,7 @@ export async function getSessionDetail(sessionId: string): Promise<SessionDetail
     titleKk: session.title_kk,
     titleRu: session.title_ru,
     sessionDate: session.session_date,
+    offlineClosed: session.offline_closed ?? false,
     testTypes,
   };
 }
